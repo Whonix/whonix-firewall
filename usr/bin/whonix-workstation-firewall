@@ -390,10 +390,14 @@ nft_output() {
     ##     0 packets transmitted, 0 received, +100 errors
     ##
     ## The next rule ensures, that only tcp can leave and achieves the desired result from (2).
+    ## Permit link-local ICMPv6 Neighbor Discovery before rejecting non-TCP L4 protocols.
+    ${nftables_cmd} add rule inet filter output icmpv6 type "{ nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert }" counter accept
+
     if [ "${firewall_allow_udp}" = "true" ]; then
       true "Allowing UDP."
+      ${nftables_cmd} add rule inet filter output meta l4proto != "{ tcp, udp }" counter reject
     else
-      ${nftables_cmd} add rule inet filter output ip protocol != tcp counter reject
+      ${nftables_cmd} add rule inet filter output meta l4proto != tcp counter reject
     fi
 
     if [ "${firewall_mode_detected}" = "timesync-fail-closed" ]; then

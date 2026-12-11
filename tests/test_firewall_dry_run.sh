@@ -353,8 +353,8 @@ test_workstation_default() {
   assert_contains "workstation-default" "${f}" "ct state established counter accept"
   ## DNS to gateway.
   assert_contains "workstation-default" "${f}" "udp dport 53 counter accept"
-  ## Non-TCP reject (IPv4).
-  assert_contains "workstation-default" "${f}" "ip protocol != tcp counter reject"
+  ## Non-TCP reject (IPv4 and IPv6).
+  assert_contains "workstation-default" "${f}" "meta l4proto != tcp counter reject"
   ## Accept all in full mode.
   assert_contains "workstation-default" "${f}" "counter accept"
   ## Final reject.
